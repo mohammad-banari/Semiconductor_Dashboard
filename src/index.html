@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>WaferScope · Process monitoring</title>
+  <style>/* STYLES */</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <defs><clipPath id="disc"><circle cx="17" cy="17" r="16"/></clipPath></defs>
+      <g clip-path="url(#disc)" transform="rotate(-24 17 17)">
+        <path fill="#235ce8" d="M0 0h34v34H0z"/><path fill="#34cec4" d="M18 0h16v16H18z"/>
+        <path stroke="white" stroke-width="1.5" d="M0 9h34M0 17h34M0 25h34M9 0v34M17 0v34M25 0v34"/>
+      </g></svg>WaferScope</strong>
+    <nav aria-label="Workspace">
+      <button id="overview" aria-pressed="true">Overview</button>
+      <button id="log" aria-pressed="false">Wafer log</button>
+      <button id="spec">Specifications</button>
+    </nav>
+    <div class="row end"><span class="source" id="source">Demo data</span>
+      <button id="import" class="primary"><i data-icon="upload"></i>Import CSV</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro bar">
+    <div><h1 id="heading">Process overview</h1>
+      <p>Thin-film deposition <span class="dot">/</span> <span id="dates"></span></p>
+    </div>
+    <div class="row filters">
+      <label><i data-icon="stack"></i><select aria-label="Lot" id="lot"></select></label>
+      <label><i data-icon="tool"></i><select aria-label="Tool" id="tool"></select></label>
+      <button id="export"><i data-icon="download"></i>Export</button>
+    </div>
+  </div>
+  <div id="summary">
+    <section id="cards" aria-label="Key metrics"></section>
+    <div class="charts">
+      <section class="panel trend">
+        <div class="bar"><h2>Process trend</h2>
+          <select id="metric" aria-label="Trend metric"></select>
+        </div>
+        <div class="legend"><span>Measured</span><span>Out of spec</span><span>Spec limits</span></div>
+        <div id="chart"></div>
+        <div class="bar chartFoot">
+          <span id="reading" aria-live="polite"></span>
+          <div class="row"><button id="prev" aria-label="Previous wafer">‹</button>
+            <button id="next" aria-label="Next wafer">›</button></div>
+        </div>
+      </section>
+      <section class="panel spatial">
+        <div class="bar"><h2>Thickness map</h2><select id="wafer" aria-label="Selected wafer"></select></div>
+        <div id="map"></div>
+        <div id="mapReading"></div>
+      </section>
+    </div>
+  </div>
+  <section class="panel records">
+    <div class="bar"><div class="row"><h2 id="recordsTitle">Review queue</h2><span id="count"></span></div>
+      <div class="row" id="logTools" hidden>
+        <input id="search" placeholder="Find wafer ID" aria-label="Search wafer ID" type="search">
+        <select id="status" aria-label="Status"><option value="">All statuses</option>
+          <option value="fail">Review</option><option value="pass">Pass</option></select>
+      </div>
+      <button class="link" id="view">View wafer log →</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Wafer ID</th><th>Lot</th><th>Tool</th><th>Run time (UTC)</th>
+      <th>Film (nm)</th><th>Temp (°C)</th><th>Pressure (mTorr)</th><th>Sheet (Ω/□)</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="bar" id="pager"><span id="range"></span><div class="row">
+      <button id="back">Previous</button><button id="forward">Next</button></div></div>
+  </section>
+  <footer>WaferScope <span class="dot">/</span> Local analysis · No data leaves this browser</footer>
+</main>
+<dialog id="settings" aria-labelledby="limitsTitle">
+  <form id="limits">
+    <div class="bar"><h2 id="limitsTitle">Process specifications</h2><button type="button" class="close" aria-label="Close">×</button></div>
+    <p>A wafer passes when all four readings fall within these inclusive limits. Thickness uses the wafer mean, not individual sites.</p>
+    <div id="fields"></div>
+    <p class="error" id="limitsError" role="alert"></p>
+    <div class="bar"><button type="button" id="reset">Restore defaults</button><button class="primary">Apply limits</button></div>
+  </form>
+</dialog>
+<dialog id="upload" aria-labelledby="importTitle">
+  <div class="bar"><h2 id="importTitle">Import measurements</h2><button class="close" aria-label="Close">×</button></div>
+  <p>Use the exact CSV layout below. One row per wafer, with a single thickness or 137 sites separated by a vertical bar (|). Up to 2,000 wafers and 5 MB.</p>
+  <button id="template" class="link">Download example CSV ↓</button>
+  <p>The new data replaces this view and keeps your limits. Reloading returns to the demo and default limits.</p>
+  <input type="file" id="file" accept=".csv,text/csv" aria-label="Measurements CSV">
+  <p class="error" id="fileError" role="alert"></p>
+  <div class="bar"><button id="restore">Use demo data</button><button class="primary" id="load">Load CSV</button></div>
+</dialog>
+<div id="tip" role="tooltip" hidden></div>
+<script type="module">/* MODULE */</script>
+</body>
+</html>

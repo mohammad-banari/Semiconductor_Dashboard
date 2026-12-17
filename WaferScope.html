@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>WaferScope · Process monitoring</title>
+  <style>*{box-sizing:border-box}
+:root{--ink:#152442;--muted:#60718b;--border:#dfe6ef;--blue:#245ad8}
+body{margin:0;color:var(--ink);background:#f4f7fb;font:14px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.wrap{width:min(1360px,93%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.bar,.row,.brand,nav,button,i,.filters label,.source,.legend,.legend span,.badge{display:flex;align-items:center;gap:10px}
+.bar{justify-content:space-between}
+.brand{font-size:21px;letter-spacing:-.9px}
+header .bar{height:74px;justify-content:flex-start;gap:4vw}
+.end{margin-left:auto;gap:22px}
+nav{height:100%;gap:24px}
+button,input,select{font:inherit;color:inherit;max-width:100%;border:1px solid #d5deeb;background:white;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:550}
+button,select{cursor:pointer;min-height:36px}
+select{padding:7px 10px}
+button:hover,select:hover{border-color:#95b3fa;color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+.primary{color:white;background:var(--blue);border-color:var(--blue);padding-inline:16px}
+.primary:hover{background:#1846b8;color:#fff}
+nav button,.link,.close{background:none;border:none;padding:0}
+nav button{height:100%;font-size:14px;color:var(--muted);border-radius:0;border-bottom:3px solid transparent;padding-top:3px}
+nav button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.source,.badge{font-size:12px;font-weight:600;gap:7px;color:var(--muted)}
+.source:before,.badge:before{content:"";width:7px;height:7px;background:#11a88f;border-radius:50%}
+.intro{margin:27px 0 23px}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-1.1px;line-height:1.28}
+h2{font-size:17px;letter-spacing:-.45px}
+p,footer,#pager{color:var(--muted);font-size:13px;margin-top:5px}
+.dot{color:#93a1b3;margin:0 6px}
+.filters label{position:relative}
+.filters i{position:absolute;left:11px;color:#516482;pointer-events:none}
+.filters select{padding-left:33px;min-width:120px;height:40px}
+.panel,dialog{background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 4px #18386104;padding:21px 23px;min-width:0}
+#cards,.charts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:18px}
+article.panel{padding:17px 20px}
+article .row{font-size:14px;font-weight:550;color:#455676}
+article i{background:color-mix(in srgb,var(--accent) 10%,white);color:var(--accent);padding:7px;border-radius:9px}
+article b{font-size:30px;letter-spacing:-1.25px;white-space:nowrap;line-height:1.8}
+article small{font-size:16px;letter-spacing:-.3px;font-weight:500;color:var(--muted);margin-left:5px}
+article span,.legend,#mapReading,#reading{font-size:12.5px;color:var(--muted)}
+.spark{width:35%;max-width:104px;min-width:0}
+.charts{grid-template-columns:minmax(0,1.92fr) minmax(335px,1fr)}
+.charts select{font-size:12px}
+.legend{gap:20px;margin-top:11px}
+.legend span{gap:6px}
+.legend span:before{content:"";width:8px;height:8px;border-radius:50%;background:#3268ea}
+.legend span:nth-child(2):before{background:#e25241}
+.legend span:last-child:before{width:17px;height:0;border-radius:0;background:none;border-top:2px dashed #239884}
+#chart{margin:6px 0;cursor:crosshair}
+#chart svg{width:100%;display:block;overflow:visible}
+#chart text{fill:#66768e;font-size:11px}
+.chartFoot,#mapReading{border-top:1px solid #ebeff5;padding-top:12px;min-height:45px}
+.chartFoot button{font-size:21px;min-height:30px;line-height:1;padding:2px 10px}
+#reading{font-weight:550;color:#3b4e6f}
+.spatial{display:flex;flex-direction:column}
+#map{display:flex;align-items:center;justify-content:center;gap:7%;flex:1;min-height:265px;color:var(--muted)}
+#map svg{width:72%;max-width:269px}
+#map rect:hover{stroke:#172647;stroke-width:2}
+.scale{font-size:11px;text-align:center}
+.scale div{width:10px;border-radius:6px;height:134px;margin:6px auto}
+#mapReading{display:grid;place-items:center}
+#tip{position:fixed;pointer-events:none;border-radius:7px;background:#142442;color:white;padding:8px 11px;font-size:12px;z-index:3}
+.records{padding-block:14px}
+.link{color:var(--blue)}
+#count{background:#edf1f8;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:600}
+.scroll{overflow:auto;margin:12px -23px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+th,td{padding:10px 19px;border-bottom:1px solid #ecf0f6}
+th{background:#f7f9fc;font-size:12px;color:#51627f;font-weight:550}
+td button{min-height:0}
+tbody tr:hover{background:#f7faff;cursor:pointer}
+.badge{color:#08775f;background:#e3f7f0;display:inline-flex;padding:3px 9px;border-radius:20px}
+.review{background:#fff1e5;color:#ad4e16}
+.review:before{background:#eb8737}
+.warn,.error{font-weight:600;color:#c74434}
+#pager{margin-top:15px}
+footer{text-align:center;padding:20px}
+dialog{width:min(480px,94%);color:inherit;box-shadow:0 12px 64px #16234022}
+dialog::backdrop{background:#15244266}
+dialog p{margin:14px 0;line-height:1.6}
+.close{font-size:23px}
+#fields{display:grid;grid-template-columns:1.65fr 1fr 1fr;align-items:center;gap:12px;font-size:13px}
+#fields input{width:100%;min-width:0}
+@media(max-width:1090px){
+  header .bar{gap:20px}nav{gap:14px}.end{gap:10px}
+  .charts{grid-template-columns:1.6fr 1fr}
+  .panel{padding:16px}.scroll{margin-inline:-16px}
+  #cards,.charts{gap:12px}
+  article b{font-size:25px}article.panel{padding:13px}
+  #map{min-height:240px}
+}
+@media(max-width:880px){
+  .intro,header .bar,.records .bar{flex-wrap:wrap}
+  header .bar{height:auto;gap:8px;padding-top:12px}
+  nav{order:3;width:100%;gap:24px;height:44px}
+  #cards{grid-template-columns:1fr 1fr}
+  .charts{grid-template-columns:100%}
+  #map{min-height:295px}
+  .filters,.records .row{flex-wrap:wrap}
+}
+@media(max-width:550px){
+  .brand{font-size:18px;gap:6px}.brand svg{width:26px}
+  .source{display:none}header .primary{padding:8px 10px}
+  h1{font-size:25px}.intro{margin:19px 0}
+  .filters{gap:6px}.filters select{padding:6px;min-width:0;max-width:122px}
+  .filters i{display:none}.filters button{padding:8px}
+  article .row{font-size:12px;gap:6px}article b{font-size:23px}article small{font-size:12px}
+  article span{font-size:11px}article.panel{padding:11px}
+  .spark{display:none}.legend{gap:10px;font-size:11px}
+  .charts .bar{flex-wrap:wrap}
+  #chart text{font-size:9px}
+  #map{min-height:240px}#reading{font-size:11px}
+  .trend{padding-inline:10px}
+  #logTools input{width:145px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <defs><clipPath id="disc"><circle cx="17" cy="17" r="16"/></clipPath></defs>
+      <g clip-path="url(#disc)" transform="rotate(-24 17 17)">
+        <path fill="#235ce8" d="M0 0h34v34H0z"/><path fill="#34cec4" d="M18 0h16v16H18z"/>
+        <path stroke="white" stroke-width="1.5" d="M0 9h34M0 17h34M0 25h34M9 0v34M17 0v34M25 0v34"/>
+      </g></svg>WaferScope</strong>
+    <nav aria-label="Workspace">
+      <button id="overview" aria-pressed="true">Overview</button>
+      <button id="log" aria-pressed="false">Wafer log</button>
+      <button id="spec">Specifications</button>
+    </nav>
+    <div class="row end"><span class="source" id="source">Demo data</span>
+      <button id="import" class="primary"><i data-icon="upload"></i>Import CSV</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro bar">
+    <div><h1 id="heading">Process overview</h1>
+      <p>Thin-film deposition <span class="dot">/</span> <span id="dates"></span></p>
+    </div>
+    <div class="row filters">
+      <label><i data-icon="stack"></i><select aria-label="Lot" id="lot"></select></label>
+      <label><i data-icon="tool"></i><select aria-label="Tool" id="tool"></select></label>
+      <button id="export"><i data-icon="download"></i>Export</button>
+    </div>
+  </div>
+  <div id="summary">
+    <section id="cards" aria-label="Key metrics"></section>
+    <div class="charts">
+      <section class="panel trend">
+        <div class="bar"><h2>Process trend</h2>
+          <select id="metric" aria-label="Trend metric"></select>
+        </div>
+        <div class="legend"><span>Measured</span><span>Out of spec</span><span>Spec limits</span></div>
+        <div id="chart"></div>
+        <div class="bar chartFoot">
+          <span id="reading" aria-live="polite"></span>
+          <div class="row"><button id="prev" aria-label="Previous wafer">‹</button>
+            <button id="next" aria-label="Next wafer">›</button></div>
+        </div>
+      </section>
+      <section class="panel spatial">
+        <div class="bar"><h2>Thickness map</h2><select id="wafer" aria-label="Selected wafer"></select></div>
+        <div id="map"></div>
+        <div id="mapReading"></div>
+      </section>
+    </div>
+  </div>
+  <section class="panel records">
+    <div class="bar"><div class="row"><h2 id="recordsTitle">Review queue</h2><span id="count"></span></div>
+      <div class="row" id="logTools" hidden>
+        <input id="search" placeholder="Find wafer ID" aria-label="Search wafer ID" type="search">
+        <select id="status" aria-label="Status"><option value="">All statuses</option>
+          <option value="fail">Review</option><option value="pass">Pass</option></select>
+      </div>
+      <button class="link" id="view">View wafer log →</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Wafer ID</th><th>Lot</th><th>Tool</th><th>Run time (UTC)</th>
+      <th>Film (nm)</th><th>Temp (°C)</th><th>Pressure (mTorr)</th><th>Sheet (Ω/□)</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="bar" id="pager"><span id="range"></span><div class="row">
+      <button id="back">Previous</button><button id="forward">Next</button></div></div>
+  </section>
+  <footer>WaferScope <span class="dot">/</span> Local analysis · No data leaves this browser</footer>
+</main>
+<dialog id="settings" aria-labelledby="limitsTitle">
+  <form id="limits">
+    <div class="bar"><h2 id="limitsTitle">Process specifications</h2><button type="button" class="close" aria-label="Close">×</button></div>
+    <p>A wafer passes when all four readings fall within these inclusive limits. Thickness uses the wafer mean, not individual sites.</p>
+    <div id="fields"></div>
+    <p class="error" id="limitsError" role="alert"></p>
+    <div class="bar"><button type="button" id="reset">Restore defaults</button><button class="primary">Apply limits</button></div>
+  </form>
+</dialog>
+<dialog id="upload" aria-labelledby="importTitle">
+  <div class="bar"><h2 id="importTitle">Import measurements</h2><button class="close" aria-label="Close">×</button></div>
+  <p>Use the exact CSV layout below. One row per wafer, with a single thickness or 137 sites separated by a vertical bar (|). Up to 2,000 wafers and 5 MB.</p>
+  <button id="template" class="link">Download example CSV ↓</button>
+  <p>The new data replaces this view and keeps your limits. Reloading returns to the demo and default limits.</p>
+  <input type="file" id="file" accept=".csv,text/csv" aria-label="Measurements CSV">
+  <p class="error" id="fileError" role="alert"></p>
+  <div class="bar"><button id="restore">Use demo data</button><button class="primary" id="load">Load CSV</button></div>
+</dialog>
+<div id="tip" role="tooltip" hidden></div>
+<script type="module">export const metrics = {
+  thickness: { title: 'Film thickness', unit: 'nm', digits: 2 },
+  temp: { title: 'Temperature', unit: '°C', digits: 1 },
+  pressure: { title: 'Pressure', unit: 'mTorr', digits: 2 },
+  resistance: { title: 'Sheet resistance', unit: 'Ω/□', digits: 1 }
+};
+
+export const keys = Object.keys(metrics)            ;
+
+export const defaults         = {
+  thickness: [97, 103], temp: [440, 460], pressure: [4.5, 5.5], resistance: [45, 55]
+};
+
+
+
+
+
+// Row-major, measured from the centre. Negative y is the top of the wafer.
+export const grid                     = [];
+for (let y = -6; y <= 6; y++) {
+  for (let x = -6; x <= 6; x++) {
+    if (x*x + y*y <= 6.5 ** 2) grid.push([x, y]);
+  }
+}
+
+export function mean(values          ) {
+  if (values.length === 0) throw Error('Empty series');
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+// Sum in ten-thousandths so identical decimal readings on a limit still pass.
+function siteMean(values          ) {
+  return values.reduce((sum, n) => sum + Math.round(n * 10000), 0) / (10000 * values.length);
+}
+
+export function validate(limits        ) {
+  for (const key of keys) {
+    const [low, high] = limits[key];
+    if (!Number.isFinite(low) || !Number.isFinite(high) || low >= high ||
+        low < (key === 'temp' ? -273.15 : 0) || high > 1e6 || high - low < 0.000001) {
+      throw Error(metrics[key].title + ': check the lower and upper limits.');
+    }
+  }
+  return limits;
+}
+
+export function violations(row       , limits        )           {
+  return keys.filter(key => row[key] < limits[key][0] || row[key] > limits[key][1]);
+}
+
+export function summarize(rows         , limits        ) {
+  const failed = rows.filter(row => violations(row, limits).length > 0);
+  return { failed, passRate: rows.length ? 100 * (rows.length - failed.length) / rows.length : null };
+}
+
+export function demo()          {
+  let seed = 3171;
+  function noise() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296 - 0.5;
+  }
+  const round = (n        ) => Number(n.toFixed(2));
+  return Array.from({ length: 48 }, (_, i) => {
+    const angle = 0.29 * i;
+    const excursion = i === 12 ? -4.5 : i === 35 ? 4.7 : i === 46 ? 3.2 : 0;
+    const base = 100 + 1.15 * Math.sin(angle) + 1.9 * noise() + excursion;
+    const sites = grid.map(([x, y]) => round(base + 0.22 * x - 0.12 * y
+      + 1.5 * Math.cos(x/3 + angle) * Math.sin(y/3 + angle) + noise()));
+    return {
+      id: 'W-' + String(i+1).padStart(3, '0'),
+      lot: 'LOT-' + (241 + Math.floor(i/12)), tool: 'PVD-0' + (i % 2 + 1),
+      date: new Date(Date.UTC(2026, 10, 2, i * 6)).toISOString().slice(0, 16) + 'Z',
+      sites, thickness: siteMean(sites),
+      temp: round(450 + 12 * noise() + (i === 21 ? 18 : 0)),
+      pressure: round(5 + 0.6 * noise() + (i === 35 ? 0.9 : 0)),
+      resistance: round(50 - (base - 100) * 0.5 + 4 * noise() - (i === 7 ? 8 : 0))
+    };
+  });
+}
+
+export const header = 'wafer_id,lot,tool,timestamp_utc,temp_c,pressure_mtorr,sheet_ohm_sq,thickness_nm';
+export function measurements(rows         ) {
+  return [header, ...rows.map(w => [w.id, w.lot, w.tool, w.date, w.temp, w.pressure,
+    w.resistance, w.sites.join('|')].join(','))].join('\r\n');
+}
+
+export function parseCsv(text        )          {
+  const [first, ...lines] = text.replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/);
+  if (first !== header) throw Error('Unexpected header. Download the example CSV for the required columns.');
+  if (!lines.length || lines.length > 2000) throw Error('Expected 1–2,000 wafer records.');
+  const seen = new Set        ();
+  const result = lines.map((line, index) => {
+    function fail(message        )        { throw Error('Row ' + (index + 2) + ': ' + message); }
+    function number(value        , field        , minimum = 0) {
+      if (!/^-?\d+(\.\d{1,4})?$/.test(value) || Number(value) < minimum || Number(value) > 1e6) {
+        fail('invalid ' + field + '. Use a decimal with at most four places.');
+      }
+      return Number(value);
+    }
+    const fields = line.split(',');
+    if (fields.length !== 8) fail('expected eight columns.');
+    const [id, lot, tool, date, temp, pressure, sheet, values] = fields;
+    if (![id, lot, tool].every(v => /^[A-Za-z0-9][A-Za-z0-9_-]{0,23}$/.test(v))) {
+      fail('invalid wafer, lot or tool ID.');
+    }
+    if (seen.has(id)) fail('duplicate wafer ID ' + id);
+    seen.add(id);
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0, 16) + 'Z' !== date) fail('invalid UTC timestamp.');
+    const points = values.split('|');
+    if (points.length !== 1 && points.length !== grid.length) {
+      fail('expected one thickness or ' + grid.length + ' map sites.');
+    }
+    const sites = points.map(v => number(v, 'thickness', 0.0001));
+    return { id, lot, tool, date, sites, thickness: siteMean(sites),
+      temp: number(temp, 'temperature', -273.15), pressure: number(pressure, 'pressure', 0.0001),
+      resistance: number(sheet, 'sheet resistance', 0.0001) };
+  });
+  return result.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function report(rows         , limits        ) {
+  const head = 'wafer_id,lot,tool,timestamp_utc,mean_nm,temp_c,pressure_mtorr,sheet_ohm_sq,status,violations';
+  return [head, ...rows.map(row => {
+    const flags = violations(row, limits);
+    return [row.id, row.lot, row.tool, row.date, row.thickness.toFixed(6), row.temp, row.pressure,
+      row.resistance, flags.length ? 'REVIEW' : 'PASS', flags.join('|')].join(',');
+  })].join('\r\n');
+}
+
+
+
+const $ =                                      (id        ) => document.getElementById(id)     ;
+const select = (id        ) => $                   (id);
+const input = (id        ) => $                  (id);
+const button = (id        ) => $                   (id);
+const dialog = (id        ) => $                   (id);
+const icons                         = {
+  upload: 'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',
+  download: 'M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4',
+  stack: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  tool: 'M3 4h18v13H3zM8 21h8M12 17v4M7 11h2l2-4 3 7 2-4h2',
+  pass: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+  temp: 'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9',
+  pressure: 'M3 17a10 10 0 1 1 18 0H3zM12 14l5-6M6 13h1M12 6v1'
+};
+function icon(name        ) {
+  return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+}
+for (const el of document.querySelectorAll             ('[data-icon]')) el.innerHTML = icon(el.dataset.icon );
+
+let data = demo();
+let limits = defaults;
+let rows = data;
+let active = data.at(-1) ;
+let metric         = 'thickness';
+let inLog = false;
+let page = 0;
+const pageSize = 12;
+const fmt = (n        , key        ) => n.toFixed(metrics[key].digits);
+const stamp = (w       ) => w.date.slice(0, 16).replace('T', ' ');
+const palette = ['#078f78', '#3268ea', '#8653d9', '#148baa'];
+
+function spark(values          , color        , index        ) {
+  const high = Math.max(...values), low = Math.min(...values);
+  const pts = values.map((n, i) => [i * 88 / Math.max(1, values.length - 1),
+    high === low ? 17 : 30 - 26 * (n - low) / (high - low)].join(',')).join(' ');
+  return `<svg class="spark" viewBox="-2 0 92 40" aria-hidden="true">
+    <defs><linearGradient id="s${index}" x2="0" y2="1">
+    <stop stop-color="${color}" stop-opacity=".24"/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <polygon points="0,40 ${pts} 88,40" fill="url(#s${index})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function cards() {
+  const { failed, passRate } = summarize(rows, limits);
+  const items = (['thickness', 'temp', 'pressure']            ).map(key => {
+    const values = rows.map(w => w[key]);
+    return [metrics[key].title, fmt(mean(values), key), metrics[key].unit, values,
+      'Mean · ' + limits[key].join(' – ') + ' ' + metrics[key].unit, key === 'thickness' ? 'stack' : key]         ;
+  });
+  const pass = rows.map(w => violations(w, limits).length ? 0 : 1);
+  const rate = pass.map((_, i) => mean(pass.slice(Math.max(0, i - 5), i+1)));
+  const first = ['In specification', passRate .toFixed(1), '%', rate,
+    (rows.length - failed.length) + ' of ' + rows.length + ' wafers', 'pass']         ;
+  $('cards').innerHTML = [first, ...items].map(([name, value, unit, series, note, symbol], i) =>
+    `<article class="panel" style="--accent:${palette[i]}">
+    <div class="row"><i>${icon(symbol)}</i>${name}</div>
+    <div class="bar"><b>${value}<small>${unit}</small></b>${series.length > 1 ? spark(series, palette[i], i) : ''}</div>
+    <span>${note}</span></article>`).join('');
+}
+
+function tooltip(event            , label        ) {
+  const tip = $('tip');
+  tip.textContent = label;
+  tip.hidden = false;
+  tip.style.left = Math.max(4, Math.min(innerWidth - tip.offsetWidth - 8, event.clientX + 10)) + 'px';
+  tip.style.top = Math.max(4, event.clientY - tip.offsetHeight - 10) + 'px';
+}
+function hideTip() { $('tip').hidden = true; }
+
+function trend() {
+  const info = metrics[metric];
+  const [lo, hi] = limits[metric];
+  const width = Math.max(285, $('chart').clientWidth);
+  const values = rows.map(w => w[metric]);
+  const min = Math.min(lo, ...values), max = Math.max(hi, ...values);
+  const pad = (max - min) * 0.18;
+  const left = width < 410 ? 50 : 63;
+  const right = width - 18;
+  const x = (i        ) => rows.length === 1 ? (right + left)/2 : left + i*(right-left)/(rows.length-1);
+  const y = (v        ) => 12 + 218 * (max + pad - v)/(max - min + 2*pad);
+  const ticks = Array.from({length: 5}, (_, i) => min + (max-min)*i/4);
+  const precision = Math.min(7, Math.max(info.digits - 1, Math.ceil(-Math.log10((max-min)/4))));
+  const line = values.map((n,i) => x(i) + ',' + y(n)).join(' ');
+  const count = Math.min(rows.length, Math.max(2, Math.floor((right-left)/82)));
+  const labels = Array.from({length: count}, (_, i) => Math.round(i*(rows.length-1)/Math.max(count-1, 1)));
+  const pos = rows.indexOf(active);
+  const color = (n        ) => n < lo || n > hi ? '#e25241' : '#2762e8';
+  const dot = (n        , i        ) =>
+    `<circle cx="${x(i)}" cy="${y(n)}" r="${rows.length > 90 ? 2 : 3.6}" fill="${color(n)}" stroke="white" stroke-width="1"/>`;
+  $('chart').innerHTML = `<svg role="img" aria-label="${info.title} by run, limits ${lo} to ${hi} ${info.unit}"
+    viewBox="0 0 ${width} 267">
+    <rect x="${left}" y="${y(hi)}" width="${right-left}" height="${y(lo)-y(hi)}" fill="#f1faf9"/>
+    ${ticks.map(n => `<path d="M${left} ${y(n)}H${right}" stroke="#e1e8ef"/>
+      <text x="${left-9}" y="${y(n)+4}" text-anchor="end">${n.toFixed(precision)}</text>`).join('')}
+    ${[lo,hi].map(n => `<path d="M${left} ${y(n)}H${right}" stroke="#239884" stroke-dasharray="6 4"/>`).join('')}
+    <path d="M${x(pos)} 9V232" stroke="#8594ab" stroke-dasharray="3 3"/>
+    <polyline points="${line}" stroke="#3067ec" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+    ${values.map(dot).join('')}
+    <circle cx="${x(pos)}" cy="${y(values[pos])}" r="6" fill="${color(values[pos])}" stroke="#fff" stroke-width="2"/>
+    ${labels.map(i => `<text x="${x(i)}" y="253" text-anchor="${i===rows.length-1?'end':'middle'}">${rows[i].date.slice(5,16).replace('T',' ')}</text>`).join('')}
+  </svg>`;
+  const nearest = (event            ) => {
+    const fraction = (event.clientX - $('chart').getBoundingClientRect().left - left)/(right-left);
+    return rows[Math.round(Math.max(0, Math.min(1, fraction)) * (rows.length-1))];
+  };
+  $('chart').onmousemove = e => {
+    const w = nearest(e);
+    tooltip(e, w.id + ' · ' + fmt(w[metric], metric) + ' ' + info.unit + ' · ' + stamp(w));
+  };
+  $('chart').onmouseleave = hideTip;
+  $('chart').onclick = e => pick(nearest(e));
+  $('reading').textContent = active.id + '  ·  ' + fmt(active[metric], metric) + ' ' + info.unit
+    + '  /  Spec: ' + lo + ' – ' + hi;
+  button('prev').disabled = pos === 0;
+  button('next').disabled = pos === rows.length-1;
+}
+
+function mapView() {
+  const values = active.sites;
+  const min = Math.min(...values), max = Math.max(...values);
+  $('mapReading').textContent = 'Mean ' + active.thickness.toFixed(2) + ' nm  ·  Range ' + (max-min).toFixed(2) + ' nm';
+  if (values.length === 1) {
+    $('map').textContent = 'Single reading · No spatial data';
+    $('mapReading').textContent = 'Thickness ' + active.thickness.toFixed(2) + ' nm';
+    return;
+  }
+  const colors = ['#243792','#2453b5','#1575c4','#1395c8','#14adb9','#24c4ab','#54d395','#92de7a','#c8e866','#f5e561'];
+  $('map').innerHTML = `<svg viewBox="-145 -145 290 290" role="img" aria-label="137 thickness sites for ${active.id}">
+    <circle r="141" fill="#eff3fa" stroke="#d8e2ee"/>
+    <clipPath id="waferClip"><circle r="136"/></clipPath>
+    <g clip-path="url(#waferClip)">
+    ${grid.map(([x,y],i) => {
+      const ratio = min === max ? 0.5 : (values[i]-min)/(max-min);
+      return `<rect data-site="${i}" x="${x*20.8-9.9}" y="${y*20.8-9.9}" width="19.8" height="19.8"
+        rx="1.5" fill="${colors[Math.round(ratio*9)]}"/>`;
+    }).join('')}</g><path d="M-8 140l8-8 8 8" fill="white" stroke="#d8e2ee"/></svg>
+    <div class="scale">${max.toFixed(2)}<div style="background:linear-gradient(to top,${min===max ? '#24c4ab,#24c4ab' : colors.join(',')})"></div>${min.toFixed(2)}<br>nm</div>`;
+  $('map').onmousemove = event => {
+    const site = (event.target              ).dataset.site;
+    if (site == null) return hideTip();
+    tooltip(event, 'Site ' + (+site + 1) + ' · ' + values[+site] + ' nm');
+  };
+  $('map').onmouseleave = hideTip;
+}
+
+function pick(row       ) {
+  active = row;
+  select('wafer').value = row.id;
+  hideTip();
+  trend();
+  mapView();
+}
+function matching() {
+  const query = input('search').value.toLowerCase();
+  const status = select('status').value;
+  return rows.filter(w => {
+    const fail = violations(w, limits).length > 0;
+    return inLog ? w.id.toLowerCase().includes(query) && (!status || status === (fail ? 'fail' : 'pass')) : fail;
+  });
+}
+
+function table() {
+  const filtered = matching().reverse();
+  const start = page * pageSize;
+  $('rows').replaceChildren();
+  for (const w of filtered.slice(start, start + pageSize)) {
+    const flags = violations(w, limits);
+    const tr = document.createElement('tr');
+    // IDs have a strict alphanumeric allowlist. No raw file contents are inserted.
+    tr.innerHTML = `<td><button class="link">${w.id}</button></td><td>${w.lot}</td><td>${w.tool}</td>
+      <td>${stamp(w)}</td>${keys.map(k => `<td class="${flags.includes(k)?'warn':''}" title="${w[k]}">${fmt(w[k], k)}</td>`).join('')}
+      <td><span class="badge ${flags.length?'review':''}">${flags.length ? 'Review' : 'Pass'}</span></td>`;
+    tr.onclick = () => { active = w; switchView(false); window.scrollTo(0,0); };
+    $('rows').append(tr);
+  }
+  $('count').textContent = String(filtered.length);
+  $('pager').hidden = filtered.length <= pageSize;
+  $('range').textContent = (start+1) + '–' + Math.min(start+pageSize,filtered.length) + ' of ' + filtered.length;
+  button('back').disabled = page === 0;
+  button('forward').disabled = start+pageSize >= filtered.length;
+  button('export').disabled = inLog && !filtered.length;
+  if (!filtered.length) $('rows').innerHTML = '<tr><td colspan="9">' +
+    (inLog ? 'No matching wafers.' : 'All wafers in this selection meet the specifications.') + '</td></tr>';
+}
+
+function options(id        , values          , label         ) {
+  const list = select(id);
+  list.replaceChildren();
+  if (label) list.add(new Option(label, ''));
+  for (const value of new Set(values)) list.add(new Option(value, value));
+}
+
+function render() {
+  const tool = select('tool').value, lot = select('lot').value;
+  rows = data.filter(w => (!lot || w.lot === lot) && (!tool || w.tool === tool));
+  if (!rows.includes(active)) active = rows.at(-1) ;
+  $('dates').textContent = rows[0].date.slice(0,10) + ' – ' + rows.at(-1) .date.slice(0,10) + ' UTC';
+  if (!inLog) {
+    cards();
+    options('wafer', rows.map(w => w.id));
+    pick(active);
+  }
+  page = 0;
+  table();
+}
+
+function switchView(log         ) {
+  inLog = log;
+  $('heading').textContent = log ? 'Wafer log' : 'Process overview';
+  $('overview').setAttribute('aria-pressed', String(!log));
+  $('log').setAttribute('aria-pressed', String(log));
+  $('summary').hidden = $('view').hidden = log;
+  $('logTools').hidden = !log;
+  $('recordsTitle').textContent = log ? 'Measurements' : 'Review queue';
+  input('search').value = select('status').value = '';
+  render();
+}
+
+function toolsForLot() {
+  const chosen = select('tool').value;
+  const lot = select('lot').value;
+  const available = data.filter(w => !lot || w.lot === lot).map(w => w.tool);
+  options('tool', available, 'All tools');
+  if (available.includes(chosen)) select('tool').value = chosen;
+}
+
+function replaceData(next         , isDemo         ) {
+  data = next;
+  active = next.at(-1) ;
+  options('lot', data.map(w => w.lot), 'All lots');
+  select('tool').value = '';
+  toolsForLot();
+  $('source').textContent = isDemo ? 'Demo data' : 'Local CSV';
+  switchView(false);
+  dialog('upload').close();
+}
+
+function download(csv        , filename        ) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+function editLimits(values        ) {
+  $('limitsError').textContent = '';
+  $('fields').innerHTML = '<b>Metric</b><b>Lower</b><b>Upper</b>' + keys.map(k => {
+    const name = metrics[k].title + ' (' + metrics[k].unit + ')';
+    return '<span>' + name + '</span>' + values[k].map((n,i) =>
+      `<input type="number" step="any" required id="${k}${i}" value="${n}"
+        aria-label="${name} ${i ? 'upper' : 'lower'}">`).join('');
+  }).join('');
+}
+$('spec').onclick = () => { editLimits(limits); dialog('settings').showModal(); };
+$('reset').onclick = () => editLimits(defaults);
+$('limits').onsubmit = event => {
+  event.preventDefault();
+  const next = {}          ;
+  for (const k of keys) next[k] = [input(k+'0').valueAsNumber, input(k+'1').valueAsNumber];
+  try {
+    limits = validate(next);
+    dialog('settings').close();
+    render();
+  } catch (e) { $('limitsError').textContent = (e         ).message; }
+};
+for (const el of document.querySelectorAll                   ('.close')) {
+  el.onclick = () => el.closest('dialog') .close();
+}
+$('import').onclick = () => {
+  input('file').value = $('fileError').textContent = '';
+  dialog('upload').showModal();
+};
+$('template').onclick = () => download(measurements(demo()), 'wafer-example.csv');
+$('restore').onclick = () => replaceData(demo(), true);
+$('load').onclick = async () => {
+  try {
+    const file = input('file').files?.[0];
+    if (!file || file.size > 5000000) throw Error('Choose a CSV file up to 5 MB.');
+    const next = parseCsv(await file.text());
+    if (dialog('upload').open && file === input('file').files?.[0]) replaceData(next, false);
+  } catch (e) { $('fileError').textContent = (e         ).message; }
+};
+$('export').onclick = () => download(report(inLog ? matching() : rows, limits), 'wafer-report.csv');
+$('view').onclick = $('log').onclick = () => switchView(true);
+$('overview').onclick = () => switchView(false);
+select('lot').onchange = () => { toolsForLot(); render(); };
+select('tool').onchange = render;
+for (const k of keys) select('metric').add(new Option(metrics[k].title + ' (' + metrics[k].unit + ')', k));
+select('metric').onchange = () => { metric = select('metric').value          ; trend(); };
+select('wafer').onchange = () => pick(rows[select('wafer').selectedIndex]);
+$('prev').onclick = () => pick(rows[rows.indexOf(active)-1]);
+$('next').onclick = () => pick(rows[rows.indexOf(active)+1]);
+$('back').onclick = () => { page--; table(); };
+$('forward').onclick = () => { page++; table(); };
+$('search').oninput = $('status').onchange = () => { page = 0; table(); };
+window.addEventListener('resize', () => { if (!inLog) trend(); });
+replaceData(data, true);
+</script>
+</body>
+</html>
