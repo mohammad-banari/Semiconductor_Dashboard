@@ -4,7 +4,9 @@
 
 Explore thin-film deposition runs, trace out-of-spec measurements to individual wafers, and compare spatial thickness patterns. Built with strict TypeScript, SVG and browser APIs. No backend or external scripts.
 
-**[Open WaferScope.html on GitHub](WaferScope.html)** → click **Download raw file** (down arrow), save the HTML file, and double-click it in File Explorer. No installation, account, network or local server is required after download. The file is the entire application.
+**[Try the live demo](https://mohammad-banari.github.io/demo.html)** · [Example walkthrough](#a-60-second-walkthrough) · [Build and test](#developer-setup)
+
+For offline use, open [WaferScope.html](WaferScope.html), select **Download raw file**, and open the downloaded file in your browser. The file is the entire application; there is no server or account to set up.
 
 ## A 60-second walkthrough
 
